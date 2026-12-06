@@ -37,7 +37,8 @@ while IFS= read -r video <&3 || [ -n "$video" ]; do
   fi
   if [ "$rc_extract" -eq 0 ] || [ "$rc_extract" -eq 2 ]; then
     cat /tmp/.batch_tr.log
-    if grep -q "0 段" /tmp/.batch_tr.log; then
+    # 数字边界匹配：避免 "10 段" 被 "0 段" 误匹配
+    if grep -qE '(^|[^0-9])0 段' /tmp/.batch_tr.log; then
       echo "[NOSPEECH] $stem（无语音轨，跳过校验）"
       rm -f "$srt"
       nospeech=$((nospeech + 1))
